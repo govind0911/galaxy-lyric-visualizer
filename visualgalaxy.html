@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Galaxy Lyric Visualizer</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      height: 100%;
+      background: black;
+      font-family: 'Courier New', monospace;
+    }
+
+    #lyricInput {
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 60%;
+      padding: 10px;
+      font-size: 1.2rem;
+      border-radius: 8px;
+      border: none;
+      outline: none;
+      text-align: center;
+    }
+
+    .lyricWord {
+      position: absolute;
+      color: #ffffff;
+      font-size: 20px;
+      pointer-events: none;
+      text-shadow: 0 0 5px #ffffff, 0 0 10px #ff4bd6, 0 0 20px #a600ff;
+      animation: floatUp linear forwards;
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(1); opacity: 1; }
+      100% { transform: translateY(-600px) scale(1.5); opacity: 0; }
+    }
+
+    canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stars"></canvas>
+  <input type="text" id="lyricInput" placeholder="Type your lyric & hit Enter">
+
+  <script>
+    // ---------- STARFIELD ----------
+    const canvas = document.getElementById('stars');
+    const ctx = canvas.getContext('2d');
+    let w = canvas.width = window.innerWidth;
+    let h = canvas.height = window.innerHeight;
+
+    const stars = [];
+    const starCount = 200;
+
+    function initStars() {
+      for (let i = 0; i < starCount; i++) {
+        stars.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          radius: Math.random() * 1.5,
+          speed: Math.random() * 0.5 + 0.1,
+          color: ['#ffffff','#ff4bd6','#a600ff'][Math.floor(Math.random()*3)]
+        });
+      }
+    }
+
+    function animateStars() {
+      ctx.fillStyle = 'rgba(0,0,0,0.3)';
+      ctx.fillRect(0,0,w,h);
+      stars.forEach(star => {
+        star.y -= star.speed;
+        if (star.y < 0) star.y = h;
+        ctx.beginPath();
+        ctx.arc(star.x, star.y, star.radius, 0, Math.PI*2);
+        ctx.fillStyle = star.color;
+        ctx.fill();
+      });
+      requestAnimationFrame(animateStars);
+    }
+
+    window.addEventListener('resize', () => {
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
+    });
+
+    initStars();
+    animateStars();
+
+    // ---------- LYRIC FLOAT ----------
+    const input = document.getElementById('lyricInput');
+    input.addEventListener('keydown', function(e){
+      if(e.key === "Enter" && input.value.trim() !== ""){
+        createLyric(input.value.trim());
+        input.value = "";
+      }
+    });
+
+    function createLyric(text){
+      const span = document.createElement('span');
+      span.classList.add('lyricWord');
+      span.textContent = text;
+
+      const startX = Math.random() * window.innerWidth;
+      const startY = window.innerHeight + 20;
+
+      span.style.left = startX + 'px';
+      span.style.top = startY + 'px';
+
+      const duration = 8 + Math.random() * 4;
+      span.style.animationDuration = duration + 's';
+
+      document.body.appendChild(span);
+
+      // Remove after animation
+      setTimeout(() => {
+        span.remove();
+      }, duration*1000);
+    }
+  </script>
+</body>
+</html>
